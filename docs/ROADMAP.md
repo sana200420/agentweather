@@ -10,7 +10,7 @@
 - [x] Feature store client (Hopsworks, with a local parquet fallback)
 - [x] 2-year backfill (17.9k hourly rows)
 - [x] Hourly GitHub Action
-- [ ] Create Hopsworks project + API key, re-run backfill into Hopsworks
+- [x] Create Hopsworks project + API key, re-run backfill into Hopsworks (18.5k rows, HUDI)
 - [ ] Add repo secrets, then trigger `feature_hourly.yml` manually and confirm it succeeds
 
 ## Week 2 · 26 Nov – 2 Dec: EDA + training pipeline
