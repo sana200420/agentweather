@@ -8,7 +8,9 @@ locally. Pass ``require_remote=True`` (as CI does) to fail instead of falling ba
 from __future__ import annotations
 
 import logging
+import tempfile
 from functools import lru_cache
+from pathlib import Path
 
 import pandas as pd
 
@@ -24,6 +26,8 @@ def get_feature_store():
     project = hopsworks.login(
         api_key_value=secret("HOPSWORKS_API_KEY"),
         project=secret("HOPSWORKS_PROJECT"),
+        # The default cert folder is "/tmp", which does not exist on Windows.
+        cert_folder=str(Path(tempfile.gettempdir()) / "hopsworks-certs"),
     )
     return project.get_feature_store()
 
@@ -60,6 +64,10 @@ def write_feature_group(
             primary_key=list(primary_key),
             event_time=event_time,
             online_enabled=False,
+            # HUDI uploads via Kafka + a server-side materialization job. The 5.x default
+            # (DELTA) writes straight to HDFS, which serverless Hopsworks blocks for
+            # external clients ("RPC listener disconnected").
+            time_travel_format="HUDI",
         )
         fg.insert(df, write_options={"wait_for_job": False})
         log.info("Inserted %d rows into Hopsworks FG %s v%d", len(df), name, FEATURE_GROUP_VERSION)
